@@ -1,0 +1,25 @@
+{
+  "name": "nevon-link-monitor",
+  "version": "1.0.0",
+  "description": "Nevon Link Monitor — monitorização de links e testes de carga autorizados, sem base de dados.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "keywords": [
+    "link-monitor",
+    "uptime",
+    "load-testing",
+    "express",
+    "json-storage"
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2"
+  }
+}

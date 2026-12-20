@@ -1,0 +1,32 @@
+# Blueprint de implantação na Render (render.yaml)
+# https://render.com/docs/blueprint-spec
+#
+# IMPORTANTE: o disco persistente (disk) exige uma instância paga (plano Starter
+# ou superior). Sem disco, os dados ficam no sistema de ficheiros efémero e o
+# histórico é perdido a cada novo deploy — configure sempre o disco em produção.
+
+services:
+  - type: web
+    name: nevon-link-monitor
+    runtime: node
+    plan: starter
+    region: frankfurt
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /api/auth/me
+    disk:
+      name: nevon-data
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATA_DIR
+        value: /var/data
+      - key: SECURE_COOKIES
+        value: "true"
+      # Defina estes valores no painel da Render (Environment):
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: SESSION_SECRET
+        sync: false

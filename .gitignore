@@ -1,0 +1,20 @@
+# Dependências
+node_modules/
+
+# Variáveis de ambiente
+.env
+.env.local
+
+# Dados persistentes (JSON gerado pela aplicação)
+data/*
+!data/.gitkeep
+
+# Ficheiros temporários e do sistema
+*.tmp
+*.log
+.DS_Store
+Thumbs.db
+
+# Artefactos de build
+dist/
+build/

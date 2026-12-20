@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Nevon Link Monitor — monitorização de links e testes de carga autorizados.">
+  <title>Nevon Link Monitor</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+
+  <!-- ============================== LOGIN ============================== -->
+  <div id="view-login" class="login-wrap">
+    <div class="login-card">
+      <div class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 48 48" width="52" height="52">
+          <rect x="2" y="2" width="44" height="44" rx="12" fill="#0B0A0D" stroke="#3B7DD8" stroke-width="2.5"/>
+          <path d="M14 30V18l10 12V18" fill="none" stroke="#3B7DD8" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="33.5" cy="18.5" r="3.2" fill="#fff"/>
+          <path d="M28 31c2.5-3.5 8.5-3.5 11 0" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <h1>Nevon <span class="accent">Link Monitor</span></h1>
+      <p class="muted">Monitorização de links e testes de carga autorizados</p>
+      <form id="login-form" novalidate>
+        <label for="login-password">Palavra-passe de administrador</label>
+        <input type="password" id="login-password" name="password" autocomplete="current-password" required autofocus>
+        <button type="submit" class="btn btn-primary btn-block" id="login-submit">Entrar</button>
+        <p id="login-error" class="error-msg" hidden></p>
+      </form>
+    </div>
+  </div>
+
+  <!-- ============================== APP ============================== -->
+  <div id="view-app" hidden>
+    <header class="topbar">
+      <div class="topbar-brand">
+        <svg viewBox="0 0 48 48" width="30" height="30" aria-hidden="true">
+          <rect x="2" y="2" width="44" height="44" rx="12" fill="#0B0A0D" stroke="#3B7DD8" stroke-width="2.5"/>
+          <path d="M14 30V18l10 12V18" fill="none" stroke="#3B7DD8" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="33.5" cy="18.5" r="3.2" fill="#fff"/>
+          <path d="M28 31c2.5-3.5 8.5-3.5 11 0" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/>
+        </svg>
+        <span class="brand-text">Nevon <strong>Link Monitor</strong></span>
+      </div>
+      <nav class="topnav" aria-label="Navegação principal">
+        <button class="nav-btn active" data-tab="painel">Painel</button>
+        <button class="nav-btn" data-tab="links">Links</button>
+        <button class="nav-btn" data-tab="testes">Motor de Testes</button>
+        <button class="nav-btn" data-tab="historico">Histórico</button>
+        <button class="nav-btn" data-tab="definicoes">Definições</button>
+      </nav>
+      <div class="topbar-actions">
+        <button id="logout-btn" class="btn btn-ghost">Terminar sessão</button>
+      </div>
+    </header>
+
+    <main class="content">
+
+      <!-- ============================ PAINEL ============================ -->
+      <section id="tab-painel" class="tab-panel">
+        <div class="section-head">
+          <h2>Painel principal</h2>
+          <p class="muted">Indicadores calculados a partir de execuções reais. Sem dados simulados.</p>
+        </div>
+
+        <div class="cards" id="stat-cards">
+          <div class="card"><span class="card-label">Testes realizados</span><span class="card-value" id="stat-tests">—</span></div>
+          <div class="card"><span class="card-label">Pedidos concluídos</span><span class="card-value" id="stat-completed">—</span></div>
+          <div class="card"><span class="card-label">Pedidos falhados</span><span class="card-value" id="stat-failed">—</span></div>
+          <div class="card"><span class="card-label">Latência média</span><span class="card-value" id="stat-latency">—</span></div>
+          <div class="card"><span class="card-label">Taxa de sucesso</span><span class="card-value" id="stat-success">—</span></div>
+          <div class="card"><span class="card-label">Última execução</span><span class="card-value card-small" id="stat-last">—</span></div>
+        </div>
+
+        <div class="grid-2">
+          <div class="panel">
+            <div class="panel-head">
+              <h3>Estado dos servidores</h3>
+              <button id="force-check-btn" class="btn btn-ghost btn-sm">Forçar verificação</button>
+            </div>
+            <div id="status-list" class="status-list"></div>
+            <p class="muted small" id="monitor-info"></p>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <h3>Teste actual</h3>
+              <span id="test-phase-badge" class="badge">A aguardar</span>
+            </div>
+            <div id="test-live"></div>
+            <div class="btn-row" id="panel-controls"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================ LINKS ============================ -->
+      <section id="tab-links" class="tab-panel" hidden>
+        <div class="section-head">
+          <h2>Gestão de links</h2>
+          <p class="muted">Configure até 3 links. Escolha quais são monitorizados e quais servem de destino aos testes de carga.</p>
+        </div>
+        <div class="grid-2">
+          <div class="panel">
+            <h3>Links configurados <span class="muted small" id="links-count"></span></h3>
+            <div id="links-list"></div>
+          </div>
+          <div class="panel">
+            <h3 id="link-form-title">Adicionar link</h3>
+            <form id="link-form" novalidate>
+              <input type="hidden" id="link-id">
+              <label for="link-name">Nome</label>
+              <input type="text" id="link-name" maxlength="60" placeholder="Ex.: Servidor principal" required>
+              <label for="link-url">URL</label>
+              <input type="url" id="link-url" placeholder="https://exemplo.pt" required>
+              <div class="check-grid">
+                <label class="check"><input type="checkbox" id="link-enabled" checked> Activo</label>
+                <label class="check"><input type="checkbox" id="link-monitor" checked> Monitorizar (a cada 3 min)</label>
+                <label class="check"><input type="checkbox" id="link-target" checked> Destino de testes de carga</label>
+              </div>
+              <div class="btn-row">
+                <button type="submit" class="btn btn-primary" id="link-save-btn">Guardar</button>
+                <button type="button" class="btn btn-ghost" id="link-cancel-btn" hidden>Cancelar edição</button>
+              </div>
+              <p id="link-error" class="error-msg" hidden></p>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================ TESTES ============================ -->
+      <section id="tab-testes" class="tab-panel" hidden>
+        <div class="section-head">
+          <h2>Motor de testes de carga</h2>
+          <p class="muted">Os pedidos são distribuídos de forma equilibrada pelos destinos seleccionados. Aplicam-se limites de segurança para não sobrecarregar os servidores.</p>
+        </div>
+        <div class="grid-2">
+          <div class="panel">
+            <h3>Configuração do teste</h3>
+            <form id="test-form" novalidate>
+              <fieldset>
+                <legend>Destinos (2 a 3)</legend>
+                <div id="test-targets"></div>
+              </fieldset>
+              <div class="form-row">
+                <div>
+                  <label for="test-requests">Total de pedidos (máx. 1000)</label>
+                  <input type="number" id="test-requests" min="1" max="1000" value="300">
+                </div>
+                <div>
+                  <label for="test-duration">Duração do teste (segundos, 0 = sem limite)</label>
+                  <input type="number" id="test-duration" min="0" max="600" value="30">
+                </div>
+              </div>
+              <div class="form-row">
+                <div>
+                  <label for="test-concurrency">Concorrência (1–50)</label>
+                  <input type="number" id="test-concurrency" min="1" max="50" value="10">
+                </div>
+                <div>
+                  <label for="test-interval">Intervalo entre pedidos (ms)</label>
+                  <input type="number" id="test-interval" min="0" max="10000" value="100">
+                </div>
+              </div>
+              <div class="form-row">
+                <div>
+                  <label for="test-timeout">Tempo limite de resposta (ms)</label>
+                  <input type="number" id="test-timeout" min="500" max="30000" value="5000">
+                </div>
+              </div>
+              <label class="check check-auth">
+                <input type="checkbox" id="test-authorized">
+                Confirmo que possuo autorização explícita dos proprietários dos destinos para executar estes testes de carga.
+              </label>
+              <div class="btn-row">
+                <button type="submit" class="btn btn-primary" id="test-start-btn">Iniciar</button>
+                <button type="button" class="btn btn-ghost" id="test-repeat-btn">Repetir teste</button>
+              </div>
+              <p id="test-error" class="error-msg" hidden></p>
+            </form>
+            <div class="safety-note">
+              <strong>Limites de segurança:</strong> máx. 1000 pedidos por execução · máx. 50 em concorrência ·
+              máx. 600 s de duração · 1 teste activo de cada vez · intervalo de segurança entre testes ·
+              máx. 12 testes por hora.
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <h3>Execução</h3>
+              <span id="run-phase-badge" class="badge">A aguardar</span>
+            </div>
+            <div id="run-view"></div>
+            <div class="btn-row" id="run-controls"></div>
+            <h4 class="sub-head">Últimos pedidos</h4>
+            <div class="table-wrap">
+              <table class="data-table" id="recent-table">
+                <thead><tr><th>#</th><th>Destino</th><th>HTTP</th><th>Latência</th><th>Estado</th></tr></thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================ HISTÓRICO ============================ -->
+      <section id="tab-historico" class="tab-panel" hidden>
+        <div class="section-head">
+          <h2>Histórico de testes</h2>
+          <p class="muted">Resultados guardados em ficheiros JSON locais. Exporte em CSV ou consulte os relatórios completos.</p>
+        </div>
+        <div class="btn-row btn-row-top">
+          <a class="btn btn-ghost" href="/api/history/export.csv" id="export-all-btn">Exportar CSV (resumo)</a>
+          <button class="btn btn-danger" id="clear-history-btn">Apagar histórico</button>
+        </div>
+        <div class="panel">
+          <div class="table-wrap">
+            <table class="data-table" id="history-table">
+              <thead>
+                <tr>
+                  <th>Teste</th><th>Início</th><th>Estado</th><th>Origem</th>
+                  <th>Pedidos</th><th>Sucesso</th><th>Latência média</th><th>Acções</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+          <div id="history-empty" class="empty-state">
+            Ainda não há testes registados. Execute um teste no Motor de Testes para começar.
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================ DEFINIÇÕES ============================ -->
+      <section id="tab-definicoes" class="tab-panel" hidden>
+        <div class="section-head">
+          <h2>Definições</h2>
+          <p class="muted">Configuração operacional do servidor. As tarefas correm no servidor mesmo com o navegador fechado.</p>
+        </div>
+        <div class="grid-2">
+          <div class="panel">
+            <h3>Monitorização programada</h3>
+            <form id="monitor-form">
+              <label class="check"><input type="checkbox" id="mon-enabled"> Monitorização activa</label>
+              <div class="form-row">
+                <div>
+                  <label for="mon-interval">Intervalo (minutos)</label>
+                  <input type="number" id="mon-interval" min="1" max="60" value="3">
+                </div>
+                <div>
+                  <label for="mon-timeout">Timeout dos pedidos (ms)</label>
+                  <input type="number" id="mon-timeout" min="500" max="30000" value="10000">
+                </div>
+              </div>
+              <button type="submit" class="btn btn-primary">Guardar monitorização</button>
+            </form>
+          </div>
+
+          <div class="panel">
+            <h3>Testes de carga agendados</h3>
+            <form id="schedule-form">
+              <label class="check"><input type="checkbox" id="sch-enabled"> Activar execução automática</label>
+              <label class="check"><input type="checkbox" id="sch-authorized">
+                Confirmo que os testes agendados estão autorizados pelos proprietários dos destinos
+              </label>
+              <div class="form-row">
+                <div>
+                  <label for="sch-interval">Intervalo entre execuções (minutos, mín. 15)</label>
+                  <input type="number" id="sch-interval" min="15" max="1440" value="60">
+                </div>
+              </div>
+              <button type="submit" class="btn btn-primary">Guardar agendamento</button>
+              <p class="muted small">O agendamento usa os destinos activos marcados para testes e a configuração por omissão do motor.</p>
+            </form>
+          </div>
+
+          <div class="panel">
+            <h3>Configuração por omissão do motor</h3>
+            <form id="defaults-form">
+              <div class="form-row">
+                <div>
+                  <label for="def-requests">Total de pedidos</label>
+                  <input type="number" id="def-requests" min="1" max="1000">
+                </div>
+                <div>
+                  <label for="def-duration">Duração (s)</label>
+                  <input type="number" id="def-duration" min="0" max="600">
+                </div>
+              </div>
+              <div class="form-row">
+                <div>
+                  <label for="def-concurrency">Concorrência</label>
+                  <input type="number" id="def-concurrency" min="1" max="50">
+                </div>
+                <div>
+                  <label for="def-interval">Intervalo (ms)</label>
+                  <input type="number" id="def-interval" min="0" max="10000">
+                </div>
+              </div>
+              <div class="form-row">
+                <div>
+                  <label for="def-timeout">Timeout (ms)</label>
+                  <input type="number" id="def-timeout" min="500" max="30000">
+                </div>
+              </div>
+              <button type="submit" class="btn btn-primary">Guardar configuração</button>
+            </form>
+          </div>
+
+          <div class="panel">
+            <h3>Limites do sistema</h3>
+            <div class="table-wrap">
+              <table class="data-table" id="limits-table">
+                <tbody></tbody>
+              </table>
+            </div>
+            <p class="muted small">A palavra-passe de administrador é configurada na variável de ambiente <code>ADMIN_PASSWORD</code> do servidor.</p>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- ============================== MODAL ============================== -->
+  <div id="modal-backdrop" class="modal-backdrop" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <div class="modal-head">
+        <h3 id="modal-title">Relatório</h3>
+        <button id="modal-close" class="btn btn-ghost btn-sm">Fechar</button>
+      </div>
+      <div class="modal-body" id="modal-body"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" hidden></div>
+
+  <script src="/js/app.js"></script>
+</body>
+</html>
